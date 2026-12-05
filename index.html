@@ -1,0 +1,338 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuiaTurístico | Portal Oficial de Destinos e Roteiros</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand" onclick="alternarVisao('publica')" style="cursor:pointer;">
+        <span class="brand-icon">🧭</span>
+        <div>
+          <h1>Guia<strong>Turístico</strong></h1>
+          <small class="brand-sub">Portal Oficial de Destinos</small>
+        </div>
+      </div>
+
+      <nav class="nav-actions">
+        <button id="btnNavExplorar" class="btn btn-ghost active">Explorar Destinos</button>
+        <button id="btnNavRoteiro" class="btn btn-ghost">
+          Meu Roteiro <span id="badgeRoteiro" class="pill-count">0</span>
+        </button>
+        <button id="btnNavAdmin" class="btn btn-ghost hidden">Painel Admin</button>
+        <button id="btnAbrirLogin" class="btn btn-primary">Área Restrita</button>
+        <div id="userBadge" class="user-badge hidden">
+          <span class="avatar-circle">A</span>
+          <span id="userEmailDisplay">admin@turismo.com</span>
+          <button id="btnLogout" class="btn btn-danger btn-sm">Sair</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== VISÃO PÚBLICA ==================== -->
+  <div id="viewPublica">
+    <!-- HERO BANNER -->
+    <section class="hero-banner">
+      <div class="hero-overlay">
+        <div class="container hero-inner">
+          <span class="hero-badge">✨ Planeje sua próxima viagem</span>
+          <h2>Explore experiências inesquecíveis e monte seu roteiro</h2>
+          <p>Descubra pontos turísticos, filtre por categorias, veja o tempo médio de visita e organize seu itinerário personalizado.</p>
+
+          <!-- BARRA DE PESQUISA AVANÇADA -->
+          <div class="search-box">
+            <div class="search-field">
+              <label>Destino ou Cidade</label>
+              <input type="text" id="inputBusca" placeholder="Ex: Rio de Janeiro, Copacabana, Museu..." />
+            </div>
+            <div class="search-field">
+              <label>Categoria</label>
+              <select id="selectFiltroCategoria">
+                <option value="">Todas as categorias</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label>Ordenar por</label>
+              <select id="selectOrdenacao">
+                <option value="recentes">Mais Recentes</option>
+                <option value="nome">Ordem Alfabética (A-Z)</option>
+                <option value="tempo_asc">Visita Rápida (Menor tempo)</option>
+                <option value="tempo_desc">Passeio Longo (Maior tempo)</option>
+              </select>
+            </div>
+            <button id="btnLimparFiltros" class="btn btn-outline search-clear" title="Limpar filtros">Limpar</button>
+          </div>
+
+          <!-- MÉTRICAS DO CATÁLOGO -->
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong id="statTotalPontos">0</strong>
+              <span>Destinos Cadastrados</span>
+            </div>
+            <div class="stat-item">
+              <strong id="statTotalCidades">0</strong>
+              <span>Cidades Mapeadas</span>
+            </div>
+            <div class="stat-item">
+              <strong id="statTotalCategorias">0</strong>
+              <span>Categorias</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHIPS DE CATEGORIAS RÁPIDAS -->
+    <section class="container section-compact">
+      <div class="section-title-row">
+        <h3>Navegue por Categoria</h3>
+        <span id="contadorResultados" class="muted-text">Mostrando todos os destinos</span>
+      </div>
+      <div id="chipsCategorias" class="chips-bar"></div>
+    </section>
+
+    <!-- GRADE DE DESTINOS -->
+    <main class="container section">
+      <div id="loadingPublico" class="loading">Conectando à API e carregando destinos...</div>
+      <div id="gridPontos" class="cards-grid"></div>
+    </main>
+  </div>
+
+  <!-- ==================== VISÃO MEU ROTEIRO ==================== -->
+  <main id="viewRoteiro" class="container section hidden">
+    <div class="admin-header">
+      <div>
+        <h2>🗺️ Meu Roteiro de Viagem</h2>
+        <p>Adicione pontos turísticos ao seu roteiro para calcular o tempo total de passeio.</p>
+      </div>
+      <div class="roteiro-resumo-box">
+        <div>
+          <small>Locais Selecionados</small>
+          <strong id="roteiroQtd">0 locais</strong>
+        </div>
+        <div>
+          <small>Tempo Estimado Total</small>
+          <strong id="roteiroTempoTotal">0h 00min</strong>
+        </div>
+        <button id="btnLimparRoteiro" class="btn btn-danger btn-sm">Limpar Roteiro</button>
+      </div>
+    </div>
+    <div id="listaRoteiro" class="cards-grid"></div>
+  </main>
+
+  <!-- ==================== VISÃO ADMINISTRATIVA ==================== -->
+  <main id="viewAdmin" class="container section hidden">
+    <div class="admin-header">
+      <div>
+        <h2>⚙️ Painel de Gestão do Catálogo</h2>
+        <p>Administre pontos turísticos, imagens no Cloudinary, categorias e usuários do sistema.</p>
+      </div>
+      <div class="admin-tabs">
+        <button id="tabPontos" class="btn btn-primary">📍 Pontos Turísticos</button>
+        <button id="tabCategorias" class="btn btn-outline">🏷️ Categorias</button>
+        <button id="tabUsuarios" class="btn btn-outline">👥 Usuários</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD RESUMO ADMIN -->
+    <div class="admin-kpis">
+      <div class="kpi-card">
+        <span>Total de Pontos</span>
+        <strong id="kpiPontos">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Categorias Ativas</span>
+        <strong id="kpiCategorias">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Tempo Médio de Visita</span>
+        <strong id="kpiTempoMedio">0 min</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Status da API</span>
+        <strong style="color:#0f766e;">● Online (JWT)</strong>
+      </div>
+    </div>
+
+    <!-- ABA 1: PONTOS TURÍSTICOS -->
+    <section id="secAdminPontos" class="admin-grid">
+      <div class="card form-card">
+        <h3 id="tituloFormPonto">Novo Ponto Turístico</h3>
+        <form id="formPonto">
+          <input type="hidden" id="pontoId" />
+
+          <div class="form-group">
+            <label for="pontoNome">Nome do Ponto Turístico *</label>
+            <input type="text" id="pontoNome" required placeholder="Ex: Cristo Redentor" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pontoCidade">Cidade / Estado *</label>
+              <input type="text" id="pontoCidade" required placeholder="Ex: Rio de Janeiro - RJ" />
+            </div>
+            <div class="form-group">
+              <label for="pontoTempo">Tempo Médio (minutos) *</label>
+              <input type="number" id="pontoTempo" required min="5" value="90" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="pontoDescricao">Descrição Completa *</label>
+            <textarea id="pontoDescricao" rows="3" required placeholder="Conte a história, horários e dicas para o visitante..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Categorias Vinculadas *</label>
+            <div id="checkboxCategorias" class="checkbox-list"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="pontoImagem">Foto de Capa (Upload Cloudinary)</label>
+            <input type="file" id="pontoImagem" accept="image/*" />
+            <div id="previewContainer" class="preview-box hidden">
+              <img id="previewImagem" src="" alt="Pré-visualização" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnSalvarPonto" class="btn btn-primary">Salvar Destino</button>
+            <button type="button" id="btnCancelarEdicaoPonto" class="btn btn-ghost hidden">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-header-row">
+          <h3>Destinos Cadastrados</h3>
+          <input type="text" id="buscaAdminPontos" placeholder="Filtrar tabela..." class="input-sm" />
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Capa</th>
+                <th>Destino / Cidade</th>
+                <th>Categorias</th>
+                <th>Tempo</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaAdminPontos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CATEGORIAS -->
+    <section id="secAdminCategorias" class="admin-grid hidden">
+      <div class="card form-card">
+        <h3 id="tituloFormCategoria">Nova Categoria</h3>
+        <form id="formCategoria">
+          <input type="hidden" id="categoriaId" />
+          <div class="form-group">
+            <label for="categoriaNome">Nome da Categoria *</label>
+            <input type="text" id="categoriaNome" required placeholder="Ex: Praias, Museus, Parques, Gastronomia" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar Categoria</button>
+            <button type="button" id="btnCancelarEdicaoCat" class="btn btn-ghost hidden">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card table-card">
+        <h3>Categorias Cadastradas</h3>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nome da Categoria</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaAdminCategorias"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: USUÁRIOS -->
+    <section id="secAdminUsuarios" class="card hidden">
+      <h3>Usuários Cadastrados no Sistema</h3>
+      <p class="muted-text" style="margin-bottom:16px;">Lista de administradores e operadores com acesso autenticado via JWT.</p>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Perfil</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaAdminUsuarios"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div>
+        <strong>🧭 GuiaTurístico</strong>
+        <p>Plataforma integrada à API .NET 10, SQL Server e Cloudinary.</p>
+      </div>
+      <div class="footer-links">
+        <span>API RESTful • Autenticação JWT • Upload Cloud</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE LOGIN -->
+  <div id="modalLogin" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🔐 Acesso Administrativo</h3>
+        <button id="btnFecharLogin" class="btn-close">&times;</button>
+      </div>
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="loginEmail">E-mail de Acesso</label>
+          <input type="email" id="loginEmail" required value="admin2@turismo.com" />
+        </div>
+        <div class="form-group">
+          <label for="loginSenha">Senha</label>
+          <input type="password" id="loginSenha" required value="Admin@123" />
+        </div>
+        <p id="loginErro" class="error-msg hidden"></p>
+        <button type="submit" class="btn btn-primary btn-block">Entrar no Painel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE DETALHES DO DESTINO -->
+  <div id="modalDetalhes" class="modal-overlay hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="detalheTitulo">Detalhes do Destino</h3>
+        <button id="btnFecharDetalhes" class="btn-close">&times;</button>
+      </div>
+      <div id="detalheConteudo"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
